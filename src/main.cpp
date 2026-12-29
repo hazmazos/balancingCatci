@@ -4,34 +4,63 @@
 Servo topLink;
 Servo bottomLink;
 
+const int topLinkPin = 13;
+const int bottomLinkPin = 14;
+
+const int minAngle = 0;
+const int maxAngle = 180;
+
+int topAngle = 90;
+int bottomAnlge = 90;
+
 // put function declarations here:
-int myFunction(int, int);
 
 void setup() {
   // put your setup code here, to run once:
-  topLink.attach(13);
+  Serial.begin(115200);
 
-  int j=1;
-  for(int i=90; 0<=i && i<=180; i+=j){
-    
-    topLink.write(i);
-    delay(15);
+  topLink.attach(topLinkPin);
+  bottomLink.attach(bottomLinkPin);
 
-    if(j==1 && i==180){
-      j=-1;
-    }
-    if(j==-1 && i==0){
-      break;
-    }
-  }
-  topLink.write(90);
+  topLink.write(topAngle);
+  bottomLink.write(bottomAnlge);
+
+  Serial.println("Set to home");
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
-}
 
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
+  if(Serial.available())
+  {
+    String input = Serial.readStringUntil('\n');
+    input.trim();  
+    
+    if(input == "home")
+    {
+      topAngle = 90;
+      bottomAnlge = 90;
+
+      topLink.write(topAngle);
+      bottomLink.write(bottomAnlge);
+    }
+    else if(input.startsWith("S"))
+      {
+        int servo = input.charAt(1) - '0';
+        char direction = input.charAt(2);
+        int change = (direction == '+') ? 1 : -1;
+        
+        if(servo == 1)
+        {
+          topAngle = constrain(topAngle + 1, minAngle, maxAngle);
+          topLink.write(topAngle);
+        }
+
+        else if(servo == 2)
+        {
+          bottomAnlge = constrain(bottomAnlge + 1, minAngle, maxAngle);
+          bottomLink.write(bottomAnlge);
+        }
+      }
+    
+  } 
 }
